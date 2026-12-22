@@ -1,0 +1,17 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "codex-429-resume",
+  "version": "0.1.0",
+  "description": "Install and manage a macOS helper that waits five seconds after a new exhausted-retry 429 banner and presses an explicit recovery button.",
+  "extensions": {
+    "com.openai": {
+      "onboardingSkill": "./skills/codex-429-resume/SKILL.md",
+      "interface": {
+        "displayName": "Codex 429 自动恢复",
+        "shortDescription": "独立 macOS 助手，429 后等待 5 秒并尝试恢复任务。",
+        "longDescription": "需要本机辅助功能权限和可访问的恢复按钮；会话停止后仍独立运行。",
+        "category": "Productivity"
+      }
+    }
+  }
+}

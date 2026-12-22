@@ -1,0 +1,6 @@
+{
+  "delaySeconds": 5,
+  "pollSeconds": 1,
+  "bundleIDs": ["com.openai.codex", "com.openai.chat"],
+  "resumeLabels": ["Unpause", "Unpause task", "Resume", "Resume task", "Retry", "Try again", "取消暂停", "恢复任务", "恢复", "重试"]
+}
