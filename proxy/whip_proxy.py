@@ -22,7 +22,7 @@ import time
 import urllib.parse
 import urllib.request
 
-VERSION = "0.2.0"
+VERSION = "0.2.1"
 HOP_HEADERS = {"connection", "keep-alive", "proxy-authenticate", "proxy-authorization",
                "te", "trailer", "transfer-encoding", "upgrade", "proxy-connection"}
 
@@ -32,7 +32,7 @@ class Settings:
     upstream: str
     token: str
     port: int = 43129
-    retry_seconds: float = 5
+    retry_seconds: float = 1
     connect_timeout: float = 30
     read_timeout: float = 300
     max_body_bytes: int = 128 * 1024 * 1024
@@ -61,7 +61,7 @@ class Settings:
         if (u.scheme not in {"http", "https"} or not u.hostname or u.username or u.password or u.fragment
                 or (u.scheme == "http" and not loopback)
                 or not 0 < value.port < 65536 or len(value.token) < 24
-                or not math.isfinite(value.retry_seconds) or value.retry_seconds < 5
+                or not math.isfinite(value.retry_seconds) or value.retry_seconds < 1
                 or not math.isfinite(value.connect_timeout) or value.connect_timeout <= 0
                 or not math.isfinite(value.read_timeout) or value.read_timeout <= 0
                 or not 1 <= value.max_concurrent <= 64 or value.max_body_bytes <= 0

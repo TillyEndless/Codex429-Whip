@@ -21,7 +21,7 @@ authentication and other configuration. It requires an explicit Responses
 provider with supports_websockets=false; don't silently change providers or
 protocol. Never print private config, local token URLs, auth values or bodies.
 
-The user requests repeated HTTP 429 retry after at least five seconds, honoring
+The user requests repeated HTTP 429 retry after at least one second, honoring
 longer server delays until success or cancellation. Don't add outer model loops.
 Other failures and partial streams are not retried. This cannot unpause an
 already stopped chat. Do not send chat messages or restart the app to verify.

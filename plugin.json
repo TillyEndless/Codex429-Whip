@@ -1,14 +1,14 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "codex-429-resume",
-  "version": "0.2.0",
-  "description": "Localhost HTTP proxy that waits at least five seconds and retries upstream HTTP 429 before returning errors to Codex.",
+  "version": "0.2.1",
+  "description": "Localhost HTTP proxy that waits at least one second and retries upstream HTTP 429 before returning errors to Codex.",
   "extensions": {
     "com.openai": {
       "onboardingSkill": "./skills/codex-429-resume/SKILL.md",
       "interface": {
         "displayName": "Codex 429 本机请求代理",
-        "shortDescription": "HTTP 429 后至少等待 5 秒再重试，无需界面操作。",
+        "shortDescription": "HTTP 429 后至少等待 1 秒再重试，无需界面操作。",
         "longDescription": "独立回环 HTTP 代理，遵守 Retry-After；需 Responses HTTP 提供方与 Python 3.11+。",
         "category": "Productivity"
       }

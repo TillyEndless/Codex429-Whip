@@ -118,21 +118,21 @@ class ProxyTests(unittest.TestCase):
                 self.assertEqual(request(server)[0],code)
                 self.assertEqual(len(up.seen),1)
 
-    def test_production_five_second_floor(self):
-        with running((429,200), retry=5) as (up, server, _):
+    def test_production_one_second_floor(self):
+        with running((429,200), retry=w.Settings.__dataclass_fields__["retry_seconds"].default) as (up, server, _):
             started = time.monotonic()
             conn = http.client.HTTPConnection('127.0.0.1',server.server_port,timeout=8)
             conn.request('POST',server.settings.prefix+'/v1/responses',b'x')
             r=conn.getresponse(); self.assertEqual(r.status,200); r.read(); conn.close()
-            self.assertGreaterEqual(time.monotonic()-started,5)
+            self.assertGreaterEqual(time.monotonic()-started,1)
             self.assertEqual(len(up.seen),2)
 
     def test_retry_headers(self):
-        for key, value, expected in [('Retry-After','2',5),('Retry-After','9',9),
-                ('llm_provider-retry-after','12',12),('x-retry-after','NaN',5),
+        for key, value, expected in [('Retry-After','.2',1),('Retry-After','9',9),
+                ('llm_provider-retry-after','12',12),('x-retry-after','NaN',1),
                 ('Retry-After','Thu, 01 Jan 1970 00:02:00 GMT',20)]:
             headers=Message(); headers[key]=value
-            self.assertEqual(w.retry_delay(headers,5,100),expected)
+            self.assertEqual(w.retry_delay(headers,1,100),expected)
 
     def test_server_delay_applied(self):
         with running((429,200), response_headers={'llm_provider-retry-after':'.15'}) as (_,server,_):
@@ -201,7 +201,7 @@ class ProxyTests(unittest.TestCase):
 
     def test_settings_reject_unsafe_production_values(self):
         base=dict(upstream='https://provider.example/v1/',token='a'*32,data_dir='/tmp/whip')
-        for changes in [dict(retry_seconds=4),dict(upstream='http://remote.example'),
+        for changes in [dict(retry_seconds=.5),dict(upstream='http://remote.example'),
                         dict(data_dir=''),dict(token='short'),dict(port=0)]:
             with self.assertRaises(ValueError): w.Settings(**(base|changes)).validate()
 
@@ -221,6 +221,17 @@ value = 12
 
 
 class InstallerTests(unittest.TestCase):
+    def test_stop_waits_for_launchd_job_removal(self):
+        from types import SimpleNamespace
+        # Initial print, bootout, still-removing print, absent print.
+        results = [SimpleNamespace(returncode=n) for n in (0,0,0,113)]
+        with patch.object(m, 'launchctl', side_effect=results) as call, \
+             patch.object(m.time, 'sleep') as sleep:
+            m.stop_service()
+        self.assertEqual([x.args[0] for x in call.call_args_list],
+                         ['print','bootout','print','print'])
+        sleep.assert_called_once_with(.1)
+
     def test_edit_preserves_every_other_value(self):
         for table in ['custom','"custom"',"'custom'"]:
             text=CONFIG.replace('[model_providers.custom]', '[model_providers.'+table+']')

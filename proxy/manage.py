@@ -119,6 +119,13 @@ def service_name(): return "gui/{}/{}".format(os.getuid(), LABEL)
 def stop_service():
     if launchctl("print", service_name(), required=False).returncode == 0:
         launchctl("bootout", service_name())
+        # bootout can return while the old job is still being removed. Starting
+        # during that window can target the retiring job instead of loading one.
+        deadline = time.monotonic() + 10
+        while launchctl("print", service_name(), required=False).returncode == 0:
+            if time.monotonic() >= deadline:
+                raise RuntimeError("Previous proxy service is still stopping; retry later")
+            time.sleep(0.1)
 
 
 def start_service(p):
