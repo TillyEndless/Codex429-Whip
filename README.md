@@ -32,6 +32,10 @@ python3 scripts/manage.py status
 **Codex 429 Resume**。这是助手读取错误提示并点击恢复按钮所需的权限。
 菜单栏会出现 `429 ↻`。没有权限时显示“等待辅助功能授权”。
 
+下图红框标出了需要开启的 **Codex 429 Resume**，右侧开关应为开启状态：
+
+![macOS 辅助功能设置：红框标出 Codex 429 Resume 及已开启的权限开关](docs/images/macos-accessibility-codex429-resume.png)
+
 安装器将市场条目合并进 `~/.agents/plugins/marketplace.json`，保留其他插件并保存备份。
 稍后重启 Codex/ChatGPT 后，可在本地插件市场找到安装入口。
 **助手启动后就独立工作，无需现在重启正在工作的 Codex。**
