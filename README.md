@@ -6,7 +6,11 @@ macOS 本机请求代理，v0.2.1。Codex 的 HTTP 请求先经过 `127.0.0.1`�
 
 ## 安装
 
-要求 macOS、Python **3.11+**，无第三方 Python 依赖。下载本仓库当前源码，或克隆：
+要求 macOS、Python **3.11+**，无第三方 Python 依赖。
+
+下载 [v0.2.1 安装源码包](https://github.com/TillyEndless/Codex429-Whip/releases/download/v0.2.1/codex429-whip-macos-v0.2.1.zip)，解压后双击 `Install.command`，或将整个文件夹交给 Codex 按本文安装。安装包附带 `SHA256SUMS.txt` 校验值。
+
+也可以克隆仓库：
 
 ```sh
 git clone https://github.com/TillyEndless/Codex429-Whip.git
