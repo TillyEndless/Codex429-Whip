@@ -13,6 +13,9 @@ Codex 429 自动恢复助手（macOS）。当前是首版原型：已通过构�
 
 ## 交给 Codex 安装
 
+先从 [GitHub Releases 下载 macOS 安装包](https://github.com/TillyEndless/Codex429-Whip/releases/download/v0.1.0/codex-429-resume-macos-v0.1.0.zip)。
+安装 ZIP 作为 Release 附件发布；仓库中的源码用于开发与检查。
+
 解压整个 ZIP，把整个文件夹交给 Codex，说：
 
 > 请阅读此文件夹的 README.md，安装并启动 Codex 429 自动恢复助手，同时登记本地插件市场。

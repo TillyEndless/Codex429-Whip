@@ -6,3 +6,5 @@ __pycache__/
 *.log
 installation-receipt.json
 package-receipt.json
+dist/
+*.zip
