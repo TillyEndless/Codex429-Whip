@@ -1,32 +1,35 @@
 ---
 name: codex-429-resume
-description: Install, start, stop or remove the bundled macOS Codex 429 recovery helper when the user requests automatic recovery of paused Codex tasks.
+description: Install, inspect or disable the bundled macOS localhost HTTP 429 retry proxy when the user asks for request-level automatic retry.
 ---
 
-Use the package root two directories above this skill directory. Read its
-`README.md` before installation. The native helper runs independently of model
-turns; this skill and model hooks cannot themselves resume an exhausted request.
+Read README.md at the package root, two directories above this skill directory.
+The current backend is proxy/; scripts/manage.py and the native app are legacy.
+Use Python 3.11+ (check the interpreter; macOS system Python can be too old).
+No Accessibility, screenshots, button automation or app restart is required.
 
-When asked to install and enable it, run from the package root:
+When installation and startup are requested, from the package root run:
 
 ```sh
-python3 scripts/manage.py install --register-plugin --start
-python3 scripts/manage.py status
+python3 proxy/manage.py install --register-plugin
+python3 proxy/manage.py status
 ```
 
-The bundle includes a universal macOS helper. Build with `scripts/build.sh` only
-if the bundled application is missing or the user is changing its source.
-The user must personally grant the helper Accessibility access in macOS Settings.
-Do not grant permissions on their behalf or bypass an unavailable UI tool.
+The installer starts and health-checks a loopback service before changing only
+selected provider base_url and stream_idle_timeout_ms. It preserves model,
+authentication and other configuration. It requires an explicit Responses
+provider with supports_websockets=false; don't silently change providers or
+protocol. Never print private config, local token URLs, auth values or bodies.
 
-For management use `python3 scripts/manage.py start`, `stop`, `status`, or
-`uninstall`. Uninstalling the plugin in Codex alone does not stop the separately
-installed helper. For complete removal run the uninstall command first; then
-remove any installed plugin cache through the plugin directory if needed.
+The user requests repeated HTTP 429 retry after at least five seconds, honoring
+longer server delays until success or cancellation. Don't add outer model loops.
+Other failures and partial streams are not retried. This cannot unpause an
+already stopped chat. Do not send chat messages or restart the app to verify.
+Report whether actual requests have reached the proxy separately from health.
 
-The user authorizes continuing repeated, distinct 429 failures at five-second
-intervals until they pause/quit the helper. Each particular error is acted on at
-most once. Do not add model-driven retry loops, send messages to chats, stop a
-running task, alter provider retry settings, or restart Codex. If no unambiguous
-button is accessible, report the limitation. Do not represent installation or
-successful AXPress dispatch as proof that real recovery worked.
+Manage with proxy/manage.py status, disable, enable or uninstall. Disable restores
+owned fields before stopping; unrelated later edits remain. Uninstall keeps
+private backups/logs. Removing a plugin entry alone doesn't stop the service.
+Do not run the old GUI helper alongside the proxy. Future/newly loaded client
+configuration must be verified by actual request counters before claiming that
+Codex uses the proxy.

@@ -1,15 +1,15 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "codex-429-resume",
-  "version": "0.1.1",
-  "description": "Install and manage a macOS helper that waits five seconds after a new exhausted-retry 429 banner and presses an explicit recovery button.",
+  "version": "0.2.0",
+  "description": "Localhost HTTP proxy that waits at least five seconds and retries upstream HTTP 429 before returning errors to Codex.",
   "extensions": {
     "com.openai": {
       "onboardingSkill": "./skills/codex-429-resume/SKILL.md",
       "interface": {
-        "displayName": "Codex 429 自动恢复",
-        "shortDescription": "独立 macOS 助手，429 后等待 5 秒并尝试恢复任务。",
-        "longDescription": "需要本机辅助功能权限和可访问的恢复按钮；会话停止后仍独立运行。",
+        "displayName": "Codex 429 本机请求代理",
+        "shortDescription": "HTTP 429 后至少等待 5 秒再重试，无需界面操作。",
+        "longDescription": "独立回环 HTTP 代理，遵守 Retry-After；需 Responses HTTP 提供方与 Python 3.11+。",
         "category": "Productivity"
       }
     }
