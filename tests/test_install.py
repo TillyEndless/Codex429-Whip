@@ -129,6 +129,15 @@ class InstallationTests(unittest.TestCase):
         self.assertEqual(manage.locations(self.home)["app"], paths["app"])
         self.assertTrue(manage.agent_is_ours(paths))
 
+    def test_register_from_checkout_excludes_git_metadata(self):
+        metadata = self.source / ".git"
+        metadata.mkdir()
+        (metadata / "config").write_text("repository metadata")
+        with patch.object(manage, "stop"):
+            manage.install(self.paths, self.source, register=True)
+        self.assertFalse((self.paths["plugin"] / ".git").exists())
+        self.assertTrue((self.paths["plugin"] / "plugin.json").exists())
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=1)

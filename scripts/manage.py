@@ -105,7 +105,7 @@ def replace_directory(source, destination):
         return
     stage = Path(tempfile.mkdtemp(prefix=".429-stage-", dir=destination.parent))
     try:
-        shutil.copytree(source, stage / "payload", ignore=shutil.ignore_patterns("__pycache__", ".DS_Store"))
+        shutil.copytree(source, stage / "payload", ignore=shutil.ignore_patterns("__pycache__", ".DS_Store", ".git"))
         backup = destination.with_name(destination.name + ".previous")
         if backup.exists():
             if not (app_is_ours(backup) or plugin_is_ours(backup)):
@@ -235,7 +235,19 @@ def main():
         for line in r.stdout.splitlines():
             if line.strip().startswith(("state =", "pid =", "last exit code =")):
                 print(line.strip())
-        print("AX permission and real 429 recovery are not verified by this status command.")
+        snapshot = paths["data"] / "status.json"
+        if snapshot.exists():
+            try:
+                state = json.loads(snapshot.read_text())
+                for key in ["version", "updated_at", "enabled", "accessibility_trusted", "reason",
+                            "nodes", "errors", "buttons", "complete", "electron_accessibility_opt_in", "press_count"]:
+                    if key in state:
+                        print(key + "=" + json.dumps(state[key], ensure_ascii=False))
+            except (OSError, ValueError):
+                print("Helper status snapshot is unreadable.")
+        else:
+            print("No helper diagnostic snapshot available yet.")
+        print("Snapshot may be stale if the helper stopped; real 429 recovery still needs verification.")
 
 
 if __name__ == "__main__":

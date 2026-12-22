@@ -35,6 +35,10 @@ python3 scripts/manage.py status
 **Codex 429 Resume**。这是助手读取错误提示并点击恢复按钮所需的权限。
 菜单栏会出现 `429 ↻`。没有权限时显示“等待辅助功能授权”。
 
+0.1.1 版会在菜单栏和本地 `status.json` 中报告具体检测状态：未识别到 429、未找到恢复按钮、
+扫描超时、界面读取不完整等。`python3 scripts/manage.py status` 可查看最近一次状态及其时间戳。
+已开启权限却不恢复时，先查看这些状态。更新本地签名程序后，macOS 可能需要重新确认辅助功能权限。
+
 下图红框标出了需要开启的 **Codex 429 Resume**，右侧开关应为开启状态：
 
 ![macOS 辅助功能设置：红框标出 Codex 429 Resume 及已开启的权限开关](docs/images/macos-accessibility-codex429-resume.png)
@@ -55,7 +59,8 @@ python3 scripts/manage.py status
   保留旧报错的界面不会被每 5 秒反复点击。人工恢复、切换窗口或界面状态变化会取消待执行点击。
 - 只负责恢复已停止的会话，不主动停止正在运行的任务，不修改 Codex 程序文件，不代理网络请求。
   实际限流没有解除时，后续请求仍可能返回 429。
-- 不截图、不读剪贴板、不上传数据；事件日志仅记录时间和事件名，不保存聊天文本或请求 ID。
+- 不截图、不读剪贴板、不上传数据；事件日志仅记录时间和事件名，本地状态仅记录权限、计数及状态码，
+  不保存聊天文本或请求 ID。程序会按 Electron 官方接口请求启用辅助功能树，此操作仍要求已有 macOS 授权。
 - 检测依赖版本的界面文案和辅助功能树。**当前版本尚未完成真实 Codex 429 界面的点击验收。**
   构建、逻辑测试通过不等于已验证你当前客户端的恢复按钮；不能保证仅安装就能适配所有版本。
 
@@ -78,7 +83,8 @@ python3 scripts/manage.py uninstall  # 移除助手、自启项和本地市场�
 设置文件：`~/Library/Application Support/Codex429Resume/settings.json`。
 可调整 `delaySeconds`（最小 5 秒）、检测间隔、App bundle ID 或明确的恢复按钮标签，修改后重启助手。
 不要将授权/批准/发送或通用“继续”按钮加入名单。只有准确识别错误和恢复控件才应启用。
-日志：同目录 `events.log`，自动轮转，最多两份各约 256 KiB。
+日志：同目录 `events.log`，自动轮转，最多两份各约 256 KiB。最近一次诊断状态保存在 `status.json`，
+进程停止后状态可能过期，应结合 `updated_at` 与进程状态判断。
 
 安装位置：`~/Applications/Codex 429 Resume.app`；
 若该目录不可写，会自动安装到 `~/Library/Application Support/Codex429Resume/Codex 429 Resume.app`，无需 sudo。
@@ -100,4 +106,5 @@ python3 scripts/manage.py install --dry-run
 
 官方能力依据：
 [模型请求 Hook 的输出仅用于诊断](https://developers.openai.com/codex/hooks/#premodelrequest-and-postmodelrequest)、
-[本地插件及市场格式](https://developers.openai.com/codex/plugins/build/)。
+[本地插件及市场格式](https://developers.openai.com/codex/plugins/build/)、
+[Electron 的 macOS 辅助功能树启用接口](https://www.electronjs.org/docs/latest/tutorial/accessibility#within-third-party-software)。
